@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import json
 import numpy as np
 import tensorflow as tf
 from sklearn.metrics import mean_absolute_error
@@ -40,10 +41,15 @@ def main():
     predicted_prices = scaler.inverse_transform(predicted_scaled).ravel()
     actual_prices = scaler.inverse_transform(y_test.reshape(-1, 1)).ravel()
     print(f"Chronological holdout MAE: {mean_absolute_error(actual_prices, predicted_prices):.4f}")
+    naive = scaler.inverse_transform(X_test[:, -1, :]).ravel()
+    print(f"Previous-close MAE: {mean_absolute_error(actual_prices, naive):.4f}")
     print("This historical fit metric is not evidence of future investment performance.")
 
     MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
     model.save(MODEL_PATH)
+    MODEL_PATH.with_suffix(".json").write_text(json.dumps({
+        "scale": float(scaler.scale_[0]), "offset": float(scaler.min_[0])
+    }), encoding="utf8")
     print(f"Saved model to {MODEL_PATH}")
 
 

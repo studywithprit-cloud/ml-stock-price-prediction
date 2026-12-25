@@ -30,3 +30,7 @@ coverage/
 target/
 .DS_Store
 Thumbs.db
+
+models/*.json
+models/*.keras
+data/raw/*.csv

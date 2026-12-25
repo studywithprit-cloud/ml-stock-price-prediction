@@ -25,3 +25,11 @@ Check that training produces `models/lstm_model.keras`. Compare predictions agai
 ## Scope and limitations
 
 The dataset and saved model are excluded. This is a historical modeling exercise and provides no basis for trading decisions.
+
+## Reproducible smoke test
+
+Run python -m unittest -v from the project root. The integration test trains and reloads an LSTM on 100 invented daily values in a temporary folder. No quotes or credentials are needed. Training reports the previous-close error on the same holdout. Lower mean absolute error indicates smaller absolute differences on that sample only.
+
+Keep the JSON scale file alongside the Keras model when adding rows. Duplicate dates and invalid rows are rejected.
+
+In one local synthetic smoke test, holdout MAE was 0.9364 for the LSTM and 0.1073 for the previous close. The simpler baseline won on this example. Values may vary with TensorFlow versions. This test verifies the pipeline only.

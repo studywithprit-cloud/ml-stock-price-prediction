@@ -13,7 +13,9 @@ def load_and_preprocess_data(filepath, training_fraction=0.8):
 
     df["Date"] = pd.to_datetime(df["Date"], errors="coerce", utc=True)
     df["Close"] = pd.to_numeric(df["Close"], errors="coerce")
-    df = df.dropna(subset=["Date", "Close"]).sort_values("Date")
+    if df[["Date", "Close"]].isna().any().any() or df.Date.duplicated().any():
+        raise ValueError("Dates must be unique and all rows must have a valid date and price.")
+    df = df.sort_values("Date")
     values = df[["Close"]].to_numpy(dtype=np.float64)
     if len(values) < 3 or not np.isfinite(values).all():
         raise ValueError("Stock data must contain at least three finite closing prices.")
@@ -33,7 +35,7 @@ def load_and_preprocess_data(filepath, training_fraction=0.8):
 
 def create_dataset(data, time_step=60):
     """Return every valid lookback window and its immediately following target."""
-    if time_step <= 0:
+    if type(time_step) is not int or time_step <= 0:
         raise ValueError("time_step must be a positive integer.")
     values = np.asarray(data)
     if values.ndim != 2 or values.shape[1] != 1:
