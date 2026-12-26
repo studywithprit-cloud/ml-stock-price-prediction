@@ -32,4 +32,8 @@ Run python -m unittest -v from the project root. The integration test trains and
 
 Keep the JSON scale file alongside the Keras model when adding rows. Duplicate dates and invalid rows are rejected.
 
-In one local synthetic smoke test, holdout MAE was 0.9364 for the LSTM and 0.1073 for the previous close. The simpler baseline won on this example. Values may vary with TensorFlow versions. This test verifies the pipeline only.
+In one local synthetic smoke test, holdout MAE was 0.9476 for the LSTM and 0.1073 for the previous close. The simpler baseline won on this example. Values may vary with TensorFlow versions. This test verifies the pipeline only.
+
+## Compare runs
+
+Training writes lstm_model.metrics.json beside the model. Compare lstm_mae and previous_close_mae on the same holdout_rows. This file contains aggregate errors only. Copy it before rerunning training to preserve results.

@@ -43,6 +43,11 @@ def main():
     print(f"Chronological holdout MAE: {mean_absolute_error(actual_prices, predicted_prices):.4f}")
     naive = scaler.inverse_transform(X_test[:, -1, :]).ravel()
     print(f"Previous-close MAE: {mean_absolute_error(actual_prices, naive):.4f}")
+    report = {
+        "holdout_rows": int(len(actual_prices)),
+        "lstm_mae": float(mean_absolute_error(actual_prices, predicted_prices)),
+        "previous_close_mae": float(mean_absolute_error(actual_prices, naive)),
+    }
     print("This historical fit metric is not evidence of future investment performance.")
 
     MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -50,6 +55,8 @@ def main():
     MODEL_PATH.with_suffix(".json").write_text(json.dumps({
         "scale": float(scaler.scale_[0]), "offset": float(scaler.min_[0])
     }), encoding="utf8")
+    MODEL_PATH.with_suffix(".metrics.json").write_text(
+        json.dumps(report, indent=2, allow_nan=False), encoding="utf8")
     print(f"Saved model to {MODEL_PATH}")
 
 

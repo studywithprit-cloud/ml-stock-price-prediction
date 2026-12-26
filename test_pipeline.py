@@ -1,3 +1,4 @@
+import json
 import sys
 import tempfile
 import unittest
@@ -41,6 +42,11 @@ class Pipeline(unittest.TestCase):
             train.DATA_PATH = predict.DATA_PATH = path
             train.MODEL_PATH = predict.MODEL_PATH = model
             train.main()
+            report = json.loads(model.with_suffix(".metrics.json").read_text())
+            self.assertEqual(report["holdout_rows"], 20)
+            self.assertGreaterEqual(report["lstm_mae"], 0)
+            expected = frame.Close.diff().abs().tail(20).mean()
+            self.assertAlmostEqual(report["previous_close_mae"], expected)
             self.assertTrue(model.with_suffix(".json").is_file())
             frame.loc[99,"Close"] = 120
             frame.to_csv(path,index=False)
